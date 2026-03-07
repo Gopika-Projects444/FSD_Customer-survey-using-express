@@ -1,10 +1,10 @@
 const express = require('express');
-const bodyParser = require('body-parser');
 
 const app = express();
 const port = 3000;
 
-app.use(bodyParser.urlencoded({ extended: true }));
+// Middleware to parse form data
+app.use(express.urlencoded({ extended: true }));
 
 // GET request -> show survey form
 app.get('/', (req, res) => {
@@ -85,7 +85,8 @@ background:#0056b3;
 <input type="email" name="email" required>
 
 <label>Rate our Service</label>
-<select name="rating">
+<select name="rating" required>
+<option value="">Select Rating</option>
 <option>Excellent</option>
 <option>Good</option>
 <option>Average</option>
@@ -93,7 +94,7 @@ background:#0056b3;
 </select>
 
 <label>Feedback</label>
-<textarea name="feedback"></textarea>
+<textarea name="feedback" rows="4"></textarea>
 
 <button type="submit">Submit Survey</button>
 
@@ -110,7 +111,7 @@ background:#0056b3;
 // POST request -> receive form data
 app.post('/submit', (req, res) => {
 
-const {name,email,rating,feedback} = req.body;
+const { name, email, rating, feedback } = req.body;
 
 res.send(`
 <!DOCTYPE html>
@@ -126,6 +127,7 @@ display:flex;
 justify-content:center;
 align-items:center;
 height:100vh;
+margin:0;
 }
 
 .result{
@@ -143,6 +145,7 @@ margin-top:15px;
 color:blue;
 text-decoration:none;
 }
+
 </style>
 
 </head>
@@ -156,7 +159,7 @@ text-decoration:none;
 <p><b>Name:</b> ${name}</p>
 <p><b>Email:</b> ${email}</p>
 <p><b>Rating:</b> ${rating}</p>
-<p><b>Feedback:</b> ${feedback}</p>
+<p><b>Feedback:</b> ${feedback || "No feedback provided"}</p>
 
 <a href="/">Submit Another Response</a>
 
@@ -169,6 +172,6 @@ text-decoration:none;
 
 
 // Start server
-app.listen(port,()=>{
+app.listen(port, () => {
 console.log("Server running at http://localhost:3000");
 });
